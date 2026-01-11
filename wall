@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>Muro Stranger Things - Google Sites</title>
+<link href="https://fonts.googleapis.com/css2?family=Lacquer&display=swap" rel="stylesheet">
+<style>
+body {
+  margin: 0;
+  padding: 0;
+  background-image: url('http://i.imgur.com/xU2jCYC.jpeg');
+  background-size: cover;
+  background-position: center;
+  font-family: 'Arial', sans-serif;
+  text-align: center;
+}
+
+h1, p {
+  margin: 10px 0;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+  color: black;
+}
+
+#wall {
+  position: relative;
+  width: 900px;
+  height: 350px;
+  margin: 80px auto 20px auto;
+}
+
+.letter-box {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+}
+
+.bulb {
+  width: 15px;
+  height: 30px;
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  background: gray;
+  margin: 0;
+  transition: all 0.3s ease;
+}
+
+.bulb.on {
+  box-shadow: 0 0 15px 8px currentColor, 0 0 30px 12px currentColor;
+  animation: flicker 1.5s infinite, swing 2s infinite ease-in-out;
+}
+
+@keyframes flicker {
+  0%,100% { opacity: 1; }
+  50% { opacity: 0.85; }
+}
+
+@keyframes swing {
+  0% { transform: rotate(0deg); }
+  25% { transform: rotate(5deg); }
+  50% { transform: rotate(-5deg); }
+  75% { transform: rotate(3deg); }
+  100% { transform: rotate(0deg); }
+}
+
+.letter {
+  font-family: 'Lacquer', cursive;
+  font-size: 36px;
+  color: black;
+  user-select: none;
+  margin-top: 2px;
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+}
+
+#buttons {
+  margin-top: 20px;
+}
+
+#enterBtn, #resetBtn {
+  display: inline-block;
+  margin: 10px;
+  padding: 10px 20px;
+  font-size: 20px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+}
+
+#enterBtn { background-color: red; color: white; }
+#enterBtn:hover { background-color: darkred; }
+#resetBtn { background-color: gray; color: white; }
+#resetBtn:hover { background-color: darkgray; }
+
+#nextBtn, #prevBtn {
+  display: none;
+  margin: 10px;
+  padding: 10px 20px;
+  font-size: 20px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  color: white;
+}
+
+#nextBtn { background-color: red; }
+#prevBtn { background-color: red; }
+</style>
+</head>
+<body>
+
+<h1>Muro Stranger Things</h1>
+<p>Clicca le lettere e premi INVIO per continuare</p>
+
+<div id="wall"></div>
+
+<div id="buttons">
+  <button id="enterBtn">INVIO</button>
+  <button id="resetBtn">RESET</button>
+  <a id="nextBtn" href="https://sites.google.com/icmapello.edu.it/strangerlogic/will">E adesso?</a>
+  <a id="prevBtn" href="https://sites.google.com/icmapello.edu.it/strangerlogic/demogorgone">E adesso?</a>
+</div>
+
+<script>
+const lettere = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const soluzione = "EABDD";
+let sequenza = "";
+const wall = document.getElementById("wall");
+const colori = ["yellow","red","orange","blue","green","purple"];
+const rowY = [0,100,200];
+const spacing = 80;
+
+/* 🔊 VIDEO WORKAROUND: ogni click parte un piccolo video invisibile con il suono */
+function playClickVideo() {
+  const video = document.createElement("video");
+  video.src = "https://www.youtube.com/watch?v=tzfzkTAQsnE"; // Sostituire ID_VIDEO
+  video.autoplay = true;
+  video.style.display = "none"; // non visibile
+  document.body.appendChild(video);
+  setTimeout(() => document.body.removeChild(video), 3000);
+}
+
+/* CREA LE LETTERE CON LAMPADINE */
+function createLetter(x,y,letter){
+  const box = document.createElement("div");
+  box.className="letter-box";
+  box.style.left = x + "px";
+  box.style.top = y + "px";
+
+  const wireV = document.createElement("div");
+  wireV.style.width="4px";
+  wireV.style.height="10px";
+  wireV.style.backgroundColor="black";
+  box.appendChild(wireV);
+
+  const bulb = document.createElement("div");
+  bulb.className="bulb";
+  box.appendChild(bulb);
+
+  const ltr = document.createElement("div");
+  ltr.className="letter";
+  ltr.textContent = letter;
+  box.appendChild(ltr);
+
+  box.addEventListener("click", ()=>{
+    if(sequenza.length < soluzione.length){
+      let colore;
+      do { colore = colori[Math.floor(Math.random()*colori.length)]; }
+      while(box.previousColor === colore);
+      box.previousColor = colore;
+      bulb.style.backgroundColor = colore;
+      bulb.style.color = colore;
+      bulb.classList.add("on");
+
+      playClickVideo(); // 🔊 VIDEO AL CLICK
+
+      sequenza += letter.trim();
+    }
+  });
+
+  wall.appendChild(box);
+  return box;
+}
+
+/* CENTRARE LETTERE */
+const boxes = [];
+const rows = [[0,9],[9,18],[18,26]];
+rows.forEach((r,i)=>{
+  const rowLen = r[1]-r[0];
+  const totalRowWidth = (rowLen-1)*spacing;
+  const offsetX = (wall.offsetWidth - totalRowWidth)/2;
+  for(let j=r[0]; j<r[1]; j++){
+    const x = offsetX + (j-r[0])*spacing;
+    const y = rowY[i] + (Math.random()*10-5);
+    boxes.push(createLetter(x,y,lettere[j]));
+  }
+});
+
+/* FILI ONDULATI (PRESERVATI) */
+rows.forEach((r,i)=>{
+  const rowBoxes = boxes.slice(r[0],r[1]);
+  const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("style",`position:absolute; left:0; top:0; width:${wall.offsetWidth}px; height:${wall.offsetHeight}px; overflow:visible; pointer-events:none;`);
+  const path = document.createElementNS("http://www.w3.org/2000/svg","path");
+  let d = `M ${rowBoxes[0].offsetLeft + rowBoxes[0].offsetWidth/2} ${rowBoxes[0].offsetTop}`;
+  for(let j=1; j<rowBoxes.length; j++){
+    const x = rowBoxes[j].offsetLeft + rowBoxes[j].offsetWidth/2;
+    const y = rowBoxes[j].offsetTop + (Math.random()*4-2);
+    d += ` L ${x} ${y}`;
+  }
+  path.setAttribute("d", d);
+  path.setAttribute("stroke","black");
+  path.setAttribute("stroke-width",4);
+  path.setAttribute("fill","transparent");
+  svg.appendChild(path);
+  wall.appendChild(svg);
+});
+
+/* RESET LUCI */
+function resetWall(){
+  sequenza="";
+  boxes.forEach(b=>{
+    const bulb = b.querySelector(".bulb");
+    bulb.classList.remove("on");
+    bulb.style.backgroundColor="gray";
+    b.previousColor = null;
+  });
+  document.getElementById("nextBtn").style.display = "none";
+  document.getElementById("prevBtn").style.display = "none";
+}
+
+/* LAMPEGGIO LUCI */
+function flashAllLights(callback){
+  let flashes=0;
+  const interval=setInterval(()=>{
+    boxes.forEach(b=>{
+      const bulb = b.querySelector(".bulb");
+      let colore;
+      do { colore = colori[Math.floor(Math.random()*colori.length)]; }
+      while(b.previousColor === colore);
+      b.previousColor = colore;
+      if(Math.random()>0.5){
+        bulb.style.backgroundColor = colore;
+        bulb.style.color = colore;
+        bulb.classList.add("on");
+      } else {
+        bulb.style.backgroundColor = "gray";
+        bulb.classList.remove("on");
+      }
+    });
+    flashes++;
+    if(flashes>=6){
+      clearInterval(interval);
+      sequenza="";
+      callback();
+    }
+  },200);
+}
+
+/* GESTIONE INVIO */
+document.getElementById("enterBtn").addEventListener("click", ()=>{
+  if(sequenza.trim().toUpperCase() === soluzione.toUpperCase()){
+    document.getElementById("nextBtn").style.display = "inline-block";
+  } else {
+    flashAllLights(()=>{
+      document.getElementById("prevBtn").style.display = "inline-block";
+    });
+  }
+});
+
+/* PULSANTI RESET */
+document.getElementById("resetBtn").addEventListener("click", resetWall);
+
+/* INVIO DA TASTIERA */
+document.addEventListener("keydown", e=>{
+  if(e.key==="Enter") document.getElementById("enterBtn").click();
+});
+</script>
+
+</body>
+</html>
